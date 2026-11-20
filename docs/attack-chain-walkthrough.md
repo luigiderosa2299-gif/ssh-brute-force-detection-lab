@@ -1,12 +1,12 @@
-# Kill Chain Walkthrough — Evidenza per fase
+# Kill Chain Walkthrough — Evidence by Phase
 
-Documento di evidenza tecnica per ogni fase dell'attacco simulato, con output reali dei comandi eseguiti contro il laboratorio (VM Kali Linux, rete privata).
+Technical evidence document for each phase of the simulated attack, with real output of the commands run against the lab (Kali Linux VM, private network).
 
 ---
 
 ## 1. Reconnaissance
 
-Scansione completa delle porte e rilevamento versione dei servizi:
+Full port scan and service version detection:
 
 ```bash
 $ nmap -sV -p- 127.0.0.1
@@ -19,13 +19,13 @@ PORT      STATE SERVICE VERSION
 Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
 ```
 
-**Risultato**: individuato il servizio SSH come bersaglio principale (porta 22, OpenSSH 10.5p1).
+**Result**: identified the SSH service as the main target (port 22, OpenSSH 10.5p1).
 
 ---
 
 ## 2. Enumeration
 
-Analisi degli algoritmi crittografici supportati dal servizio SSH:
+Analysis of the cryptographic algorithms supported by the SSH service:
 
 ```bash
 $ nmap -p22 --script ssh2-enum-algos,ssh-hostkey 127.0.0.1
@@ -52,20 +52,20 @@ $ nmap -p22 --script ssh2-enum-algos,ssh-hostkey 127.0.0.1
 |       aes128-ctr / aes192-ctr / aes256-ctr
 ```
 
-**Risultato**: configurazione SSH moderna e indurita — supporto a key exchange post-quantum (`mlkem768x25519`), nessun algoritmo legacy/debole abilitato (niente `diffie-hellman-group1`, niente cifrari CBC-only). Finding positivo da riportare, non solo vulnerabilità.
+**Result**: modern, hardened SSH configuration — support for post-quantum key exchange (`mlkem768x25519`), no legacy/weak algorithms enabled (no `diffie-hellman-group1`, no CBC-only ciphers). A positive finding worth reporting, not just vulnerabilities.
 
 ---
 
 ## 3. Exploitation
 
-Creato un account di test temporaneo con password debole, usato esclusivamente per questo esercizio:
+Created a temporary test account with a weak password, used exclusively for this exercise:
 
 ```bash
 $ sudo useradd -m -s /bin/bash labtest
 $ echo 'labtest:Summer2026' | sudo chpasswd
 ```
 
-Script di brute force ([`scripts/bruteforce_exploitation.py`](../scripts/bruteforce_exploitation.py)) eseguito contro l'account:
+Brute force script ([`scripts/bruteforce_exploitation.py`](../scripts/bruteforce_exploitation.py)) run against the account:
 
 ```
 [fallito] password errata: 123456
@@ -81,13 +81,13 @@ Linux kali 7.1.5+kali-arm64 #1 SMP PREEMPT Kali 7.1.5-1kali1 (2026-07-29) aarch6
 [fallito] password errata: football1
 ```
 
-**Risultato**: accesso ottenuto al 5° tentativo su 7, con conferma identità (`whoami`), permessi (`id`) e sistema (`uname -a`) tramite comandi eseguiti da remoto sulla sessione appena aperta.
+**Result**: access obtained on the 5th attempt out of 7, with confirmation of identity (`whoami`), permissions (`id`) and system (`uname -a`) via commands run remotely in the newly opened session.
 
 ---
 
 ## 4. Post-Exploitation / Discovery
 
-Creato un file "sensibile" fittizio per simulare dati di valore trovati dopo l'accesso:
+Created a fake "sensitive" file to simulate valuable data found after gaining access:
 
 ```bash
 labtest@kali:~$ mkdir -p ~/documenti
@@ -101,7 +101,7 @@ Carta: 4111-XXXX-XXXX-1234 (fittizio)
 
 ## 5. Exfiltration
 
-Trasferimento del file fittizio dalla macchina compromessa verso l'esterno (il Mac host), via SFTP ([`scripts/exfiltration_simulation.py`](../scripts/exfiltration_simulation.py)):
+Transfer of the fake file from the compromised machine to the outside (the Mac host), via SFTP ([`scripts/exfiltration_simulation.py`](../scripts/exfiltration_simulation.py)):
 
 ```
 Exfiltration completata: file copiato sul Mac.
@@ -110,7 +110,7 @@ Cliente: ACME Corp
 Carta: 4111-XXXX-XXXX-1234 (fittizio)
 ```
 
-**Risultato**: file presente e verificato sulla macchina esterna, confermando l'esfiltrazione riuscita.
+**Result**: file present and verified on the external machine, confirming the exfiltration succeeded.
 
 ---
 
@@ -120,10 +120,10 @@ Carta: 4111-XXXX-XXXX-1234 (fittizio)
 $ sudo userdel -r labtest
 ```
 
-Account di test e home directory rimossi, nessuna traccia permanente lasciata sul sistema.
+Test account and home directory removed, no permanent trace left on the system.
 
 ---
 
 ## 7. Detection (Splunk)
 
-Tutta questa catena (tentativi falliti, login riuscito con `labtest`) è stata catturata nei log SSH esportati da `journalctl -u ssh` e caricata in Splunk, dove è visibile nella dashboard — vedi [`README.md`](../README.md#6-dashboard-splunk) per lo screenshot e le query SPL di detection.
+This whole chain (failed attempts, successful login as `labtest`) was captured in the SSH logs exported from `journalctl -u ssh` and loaded into Splunk, where it is visible in the dashboard — see [`README.md`](../README.md#6-dashboard-splunk) for the screenshot and the detection SPL queries.

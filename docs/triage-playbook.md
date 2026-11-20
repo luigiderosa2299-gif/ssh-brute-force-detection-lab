@@ -1,14 +1,14 @@
-1. Identificazione
-L'alert: due tentativi di login falliti consecutivi per l'utenza admin, alle 09:03:10 e 09:03:14 — distanziati di soli 4 secondi. Fonte: test.log (nel mondo reale sarebbe il log di autenticazione dell'app/sistema).
+1. Identification
+The alert: two consecutive failed login attempts for the admin user, at 09:03:10 and 09:03:14 — only 4 seconds apart. Source: test.log (in the real world this would be the application/system authentication log).
 
-2. Raccolta contesto
-Guardi cosa succede intorno a quell'orario: alle 09:01:12 l'utente gigi ha fatto login con successo, alle 09:02:45 c'è una lettura file legittima. Nessun'altra attività sospetta nelle righe precedenti o successive. Punto chiave che noterai in un log reale ma che qui manca: l'IP di origine — è lo stesso IP di sempre o uno nuovo/estero? E: dopo i 2 fallimenti, c'è un login riuscito per admin? (Nel nostro caso no, il log finisce lì.)
+2. Context gathering
+Look at what happens around that time: at 09:01:12 the user gigi logged in successfully, at 09:02:45 there is a legitimate file read. No other suspicious activity in the preceding or following lines. Key point you would notice in a real log but that is missing here: the source IP — is it the usual IP or a new/foreign one? And: after the 2 failures, is there a successful login for admin? (In our case no, the log ends there.)
 
-3. Valutazione
-Due segnali la rendono sospetta, non solo "errore di battitura": il tempo tra i tentativi (4 secondi è troppo rapido per un umano che ridigita la password — tipico di uno script automatizzato), e il target (admin è l'account generico più preso di mira in assoluto, sia da attacchi reali che da bot automatici su internet). Con solo 2 tentativi però la severità resta bassa — non è ancora un pattern di brute force conclamato (di solito si parla di soglie come 5+ tentativi in pochi minuti).
+3. Assessment
+Two signals make it suspicious, not just a "typo": the time between attempts (4 seconds is too fast for a human retyping the password — typical of an automated script), and the target (admin is by far the most targeted generic account, by both real attacks and automated bots on the internet). With only 2 attempts, however, the severity stays low — it is not yet a full-blown brute force pattern (thresholds like 5+ attempts within a few minutes are usually used).
 
-4. Decisione
-Non la chiudi come falso positivo, ma non la escali nemmeno come incidente critico: la segni come "da monitorare" — apri un ticket/nota, e se il conteggio di fallimenti su admin sale ulteriormente nelle prossime righe di log, quella diventa un'escalation a IR. Se invece subito dopo vedessi un login riuscito su admin nello stesso lasso di tempo, quella sarebbe escalation immediata (possibile compromissione riuscita).
+4. Decision
+You don't close it as a false positive, but you don't escalate it as a critical incident either: you mark it as "to monitor" — open a ticket/note, and if the count of failures on admin rises further in the next log lines, that becomes an escalation to IR. If instead you saw a successful login on admin right afterwards within the same timeframe, that would be an immediate escalation (possible successful compromise).
 
-5. Documentazione
-Nota finale: "20/10, 09:03 — 2 tentativi di login falliti su account admin in 4 secondi, pattern compatibile con tentativo automatizzato di bruteforce/credential stuffing. Nessun login riuscito successivo osservato nel log disponibile. Severità: bassa-media per ora. Azione: monitorare ulteriori tentativi su questo account, verificare IP di origine se disponibile nei log reali, valutare policy di lockout dopo N tentativi falliti."
+5. Documentation
+Final note: "20/10, 09:03 — 2 failed login attempts on the admin account within 4 seconds, pattern consistent with an automated brute force/credential stuffing attempt. No subsequent successful login observed in the available log. Severity: low-medium for now. Action: monitor further attempts on this account, check the source IP if available in the real logs, consider a lockout policy after N failed attempts."

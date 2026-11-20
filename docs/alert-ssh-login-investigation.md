@@ -1,5 +1,5 @@
-Fonte: sshd (journal, unit ssh.service) su host kali, servizio SSH in ascolto sulla porta 22
-Evidenza: 3 tentativi "Failed password" per l'utente kali tra le 11:04:26 e 11:04:38 del 21/10, da rhost=192.168.100.30, connessione chiusa in fase preauth
-Ipotesi: l'IP 192.168.100.30 è il tuo Mac, cioè la fonte abituale e legittima delle connessioni a questa VM (lo abbiamo visto nella baseline di ieri) — quindi l'ipotesi più plausibile è un test/errore di configurazione legittimo, non un attacco esterno. Se invece questo stesso pattern arrivasse da un IP mai visto prima, l'ipotesi cambierebbe radicalmente verso un tentativo di compromissione
-Priorità: bassa — fonte nota/baseline, pochi tentativi, nessuna autenticazione riuscita, nessuna anomalia di orario
-Prossima azione: nessuna escalation necessaria in questo caso; in un ambiente reale si registrerebbe comunque l'evento e si alzerebbe la soglia di attenzione solo se lo stesso pattern si ripetesse da un IP esterno alla baseline, o con volumi molto più alti (decine di tentativi in pochi secondi, tipico di brute force automatizzato)
+Source: sshd (journal, unit ssh.service) on host kali, SSH service listening on port 22
+Evidence: 3 "Failed password" attempts for user kali between 11:04:26 and 11:04:38 on 21/10, from rhost=192.168.100.30, connection closed during preauth
+Hypothesis: IP 192.168.100.30 is your Mac, i.e. the usual, legitimate source of connections to this VM (we saw it in yesterday's baseline) — so the most plausible explanation is a legitimate test/misconfiguration, not an external attack. If this same pattern came from a never-before-seen IP, the hypothesis would change radically toward a compromise attempt
+Priority: low — known/baseline source, few attempts, no successful authentication, no time-of-day anomaly
+Next action: no escalation needed in this case; in a real environment the event would still be logged, and the level of attention would be raised only if the same pattern repeated from an IP outside the baseline, or with much higher volumes (dozens of attempts within a few seconds, typical of automated brute force)
